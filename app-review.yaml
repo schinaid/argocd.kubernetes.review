@@ -1,0 +1,65 @@
+#versao da api
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  #nome do objeto
+  name: review
+  #namespace do objeto
+  namespace: argocd
+  labels:
+    curso: GitOps
+spec:
+  #governanca do seu projeto, categorizando e organizando a forma como o argocd vai gerenciar os objetos
+  project: default
+  #fonte dos arquivos de configuracao
+  source:
+    #posso colocar o repositorio oci/github/helm
+    repoURL: https://github.com/schinaid/web-page-deploy.git
+    #escolha do path que vamos usar 
+    path: review
+    #posso definir o branch ou tag que vamos usar
+    targetRevision: HEAD
+    #recurso para o diretorio
+    directory:
+      #se tiver subpastas, ele vai ler todas
+      recurse: true
+  #sincronizacao das politicas
+  syncPolicy:
+    #deixa o argocd fazer a sincronizacao sozinho
+    automated:
+      #ao fazer a sincronizacao de forma automatica posso excluir o deploy para que ele fique de acordo com o repositorio
+      prune: true
+      #habilitar a possibilidade de ter deploy vazio
+      allowEmpty: true
+      #opcional: se tiver divergencia na sincronizacao, o argocd vai mostrar mas nao vai sincronizar sozinho
+      selfHeal: false
+      #posso definir o que incluir ou excluir
+      #include: '*'
+      #exclude: "nginx/*"
+    #opcoes de sicronizacao como criar namespace e validar o manifesto
+    syncOptions: 
+      #criando namespace caso nao exista
+      - CreateNamespace=true
+      #validandao manifesto para verificar se nao tem erro de sintaxe
+      - Validate=true 
+      #como sao feitas as exclusoes dos objetos que nao sao referenciados
+      - PrunePropagationPolicy=foreground
+      #prune last serve para garantir que os objetos sejam excluidos apos o termino do pod
+      - PruneLast=true
+      #RespectIgnoreDifferences serve para ignorar as diferencas entre o repositorio e o cluster
+      - RespectIgnoreDifferences=true
+      #ApplyOutOfSyncOnly serve para aplicar apenas os objetos que estao fora de sincronia
+      - ApplyOutOfSyncOnly=true
+      #posso definir o que incluir ou excluir
+      #include: '*'
+      #exclude: "nginx/*"
+  #destino dos arquivos
+  destination:
+    #namespace do deploy
+    namespace: review
+    #server o endereço do cluster
+    server: https://kubernetes.default.svc
+  #informacoes do projeto
+  info:
+    - name: Projeto
+      value: "curso de GitOps"
